@@ -1,0 +1,5 @@
+biopython>=1.84
+fastapi>=0.115.0
+mangum>=0.19.0
+python-multipart>=0.0.12
+pydantic-settings>=2.6.0
