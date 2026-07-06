@@ -6,10 +6,12 @@ This module provides the API endpoints for the Vercel serverless function.
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, Dict, Any, List
 import json
+import os
 
 from mangum import Mangum
 from tcr_mapper import (
@@ -28,6 +30,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Serve static files from public directory (but not /api routes)
+public_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "public")
+if os.path.exists(public_dir):
+    app.mount("/public", StaticFiles(directory=public_dir, html=True), name="static")
 
 
 class ProcessOptions(BaseModel):
