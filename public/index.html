@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCR Germline Gene Mapper</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 TCR Germline Gene Mapper</h1>
+            <p class="subtitle">Map T-cell receptor sequences to their germline V, D, J, and C genes</p>
+        </header>
+
+        <main>
+            <!-- Upload Section -->
+            <section id="upload-section" class="card">
+                <h2>Step 1: Upload File</h2>
+                <div class="upload-area" id="drop-zone">
+                    <input type="file" id="file-input" accept=".pdb,.cif,.fasta,.fa,.txt" hidden>
+                    <div class="upload-prompt">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p>Drag & drop your file here, or <span class="browse-link">browse</span></p>
+                        <p class="supported-formats">Supported: PDB, mmCIF, FASTA</p>
+                    </div>
+                </div>
+                <div id="file-info" class="file-info hidden"></div>
+            </section>
+
+            <!-- Confirmation Section -->
+            <section id="confirm-section" class="card hidden">
+                <h2>Step 2: Confirm File Type</h2>
+                <div class="form-group">
+                    <label for="file-type">File Format:</label>
+                    <select id="file-type">
+                        <option value="pdb">PDB</option>
+                        <option value="mmcif">mmCIF</option>
+                        <option value="fasta">FASTA</option>
+                    </select>
+                </div>
+                
+                <div id="molecule-type-group" class="form-group">
+                    <label for="molecule-type">Molecule Type (for PDB):</label>
+                    <select id="molecule-type">
+                        <option value="tcr_only">TCR Only</option>
+                        <option value="pmhc_complex">pMHC-TCR Complex</option>
+                        <option value="auto">Auto-detect</option>
+                    </select>
+                </div>
+
+                <div id="tcr-chains-group" class="form-group hidden">
+                    <label for="tcr-chains">TCR Chain IDs:</label>
+                    <input type="text" id="tcr-chains" placeholder="e.g., D, E" value="D, E">
+                    <p class="help-text">Default is D & E (IMGT convention for pMHC-TCR complexes)</p>
+                </div>
+
+                <div class="button-row">
+                    <button id="process-btn" class="btn btn-primary">Process File</button>
+                    <button id="cancel-btn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results-section" class="card hidden">
+                <h2>Results</h2>
+                
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Analyzing sequences... This may take a few seconds on first run.</p>
+                </div>
+
+                <div id="error-message" class="error-message hidden"></div>
+
+                <div id="results-content" class="results-content hidden">
+                    <div class="summary">
+                        <h3>Summary</h3>
+                        <table class="summary-table">
+                            <tr><td>File Type:</td><td id="result-file-type"></td></tr>
+                            <tr><td>Molecule Type:</td><td id="result-molecule-type"></td></tr>
+                            <tr><td>Chains Analyzed:</td><td id="result-chain-count"></td></tr>
+                        </table>
+                    </div>
+
+                    <div id="warnings-container" class="warnings hidden">
+                        <h4>⚠️ Warnings</h4>
+                        <ul id="warnings-list"></ul>
+                    </div>
+
+                    <div class="chains-container">
+                        <h3>Chain Results</h3>
+                        <div id="chains-grid"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Limitations Notice -->
+            <section class="limitations card">
+                <h3>⚠️ Known Limitations</h3>
+                <ul>
+                    <li><strong>D gene calls:</strong> Low confidence from protein sequence alone</li>
+                    <li><strong>PDB gaps:</strong> Missing residues in crystal structures can truncate sequences</li>
+                    <li><strong>File size:</strong> Maximum upload size is 4.5MB</li>
+                    <li><strong>Cold starts:</strong> First request after inactivity may take 2-3 seconds</li>
+                    <li><strong>Research use only:</strong> Not for clinical or diagnostic purposes</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by IMGT/GENE-DB reference data | 
+               <a href="#" id="reference-info-link">Reference Info</a></p>
+        </footer>
+    </div>
+
+    <div id="reference-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Reference Database Information</h2>
+            <div id="reference-info-content"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
