@@ -56,8 +56,19 @@ class ReferenceDB:
                          Defaults to package data/germline directory.
         """
         if germline_dir is None:
-            # Default to package data directory
-            germline_dir = Path(__file__).parent.parent / "data" / "germline"
+            # Default to package data directory - try multiple locations for serverless compatibility
+            possible_dirs = [
+                Path(__file__).parent.parent / "data" / "germline",  # Standard package layout
+                Path(__file__).parent / "data" / "germline",  # API function layout (Vercel)
+                Path("/var/task/data/germline"),  # Vercel deployment path
+                Path("/var/task/api/data/germline"),  # Alternative Vercel path
+            ]
+            for d in possible_dirs:
+                if d.exists():
+                    germline_dir = d
+                    break
+            else:
+                germline_dir = possible_dirs[0]  # Fall back to first option
         
         self.germline_dir = Path(germline_dir)
         
